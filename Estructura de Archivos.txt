@@ -1,0 +1,72 @@
+/OrionDuplicateInspector
+│
+├── App.xaml
+├── App.xaml.cs
+├── OrionDuplicateInspector.csproj
+├── Estructura de Archivos.txt
+├── Orion Duplicate Inspector - Documento Maestro.html
+│
+├── Comparison
+│   ├── BinaryComparisonEngine.cs
+│   ├── Crc32Engine.cs
+│   ├── Md5Engine.cs
+│   ├── Sha1Engine.cs
+│   └── Sha256Engine.cs
+│
+├── Config
+│   └── settings.json
+│
+├── Contracts
+│   ├── IComparisonEngine.cs
+│   ├── IScanCancellationService.cs
+│   ├── IScanProgressService.cs
+│   ├── IScanService.cs
+│   ├── ISettingsService.cs
+│   └── IThemeService.cs
+│
+├── Helpers
+│   ├── Crc32.cs
+│   └── RelayCommand.cs
+│
+├── Models
+│   ├── ComparisonOption.cs
+│   ├── ApplicationSettings.cs
+│   ├── DuplicateGroup.cs
+│   ├── FileItem.cs
+│   ├── FolderEntry.cs
+│   ├── ProgressBarSettings.cs
+│   ├── ScanProgressInfo.cs
+│   ├── ScanRequest.cs
+│   └── ScanResult.cs
+│
+├── Resources
+│   └── Imagens
+│   	└── Orion-256x256.ico
+│
+├── Services
+│   ├── JsonStorageService.cs
+│   ├── ScanCancellationService.cs
+│   ├── ScanProgressInfo.cs
+│   ├── ScanProgressService.cs
+│   ├── ScanService.cs
+│   ├── SettingsService.cs
+│   └── ThemeService.cs
+│
+├── Themes
+│   ├── DarkTheme.xaml
+│   ├── LightTheme.xaml
+│   ├── NatureTheme.xaml
+│   ├── OceanTheme.xaml
+│   └── SolarizedTheme.xaml
+│
+├── ViewModels
+│   ├── BaseViewModel.cs
+│   ├── MainViewModel.cs
+│   ├── OptionsViewModel.cs
+│   └── ResultsViewModel.cs
+│
+└── Views
+    ├── MainWindow.xaml
+    ├── MainWindow.xaml.cs
+	├── OptionsWindow.xaml
+	└── OptionsWindow.xaml.cs
