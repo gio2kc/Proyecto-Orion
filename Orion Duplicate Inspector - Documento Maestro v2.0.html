@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Orion Duplicate Inspector - Documento Maestro v2.0</title>
+    <style>
+        :root {
+            --bg-main: #0f172a;
+            --bg-card: #1e293b;
+            --bg-hover: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border: #334155;
+            --code-bg: #020617;
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Consolas', 'Courier New', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            line-height: 1.6;
+            display: flex;
+            scroll-behavior: smooth;
+        }
+
+        /* Navegación Lateral */
+        nav {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            background-color: var(--bg-card);
+            border-right: 1px solid var(--border);
+            padding: 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        nav h2 {
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        nav ul { list-style: none; }
+        nav li { margin-bottom: 0.5rem; }
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            display: block;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+        nav a:hover {
+            background-color: var(--bg-hover);
+            color: var(--text-main);
+            transform: translateX(5px);
+        }
+
+        /* Contenido Principal */
+        main {
+            margin-left: 280px;
+            padding: 3rem 4rem;
+            width: calc(100% - 280px);
+            max-width: 1200px;
+        }
+
+        section {
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(90deg, var(--accent), #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        h2 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        h3 { font-size: 1.3rem; margin: 1.5rem 0 1rem 0; color: var(--accent); }
+        p { margin-bottom: 1rem; color: var(--text-muted); }
+
+        /* Tarjetas y Grids */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            border-color: var(--accent);
+        }
+        .card h4 { color: var(--text-main); margin-bottom: 0.5rem; }
+
+        /* Alertas y Avisos */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+        }
+        .alert-danger { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); }
+        .alert-success { background: rgba(16, 185, 129, 0.1); border-color: var(--success); }
+        .alert-info { background: rgba(56, 189, 248, 0.1); border-color: var(--accent); }
+
+        /* Código y Formato */
+        code {
+            font-family: var(--font-mono);
+            background-color: var(--code-bg);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: var(--accent);
+        }
+        .mono { font-family: var(--font-mono); font-size: 0.9em; color: var(--text-main); }
+        .text-danger { color: var(--danger); }
+        .text-success { color: var(--success); }
+
+        /* Acordeones (Detalles de archivos) */
+        details {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            overflow: hidden;
+        }
+        summary {
+            padding: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: rgba(255,255,255,0.02);
+            transition: background 0.2s;
+        }
+        summary:hover { background-color: var(--bg-hover); }
+        summary::after { content: '▼'; font-size: 0.8rem; transition: transform 0.3s; }
+        details[open] summary::after { transform: rotate(180deg); }
+        .details-content { padding: 1rem; border-top: 1px solid var(--border); }
+
+        /* Diagrama ASCII */
+        pre.ascii {
+            background-color: var(--code-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            color: var(--success);
+            font-family: var(--font-mono);
+            line-height: 1.2;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 900px) {
+            body { flex-direction: column; }
+            nav { width: 100%; height: auto; position: relative; }
+            main { margin-left: 0; width: 100%; padding: 2rem; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVEGACIÓN -->
+    <nav>
+        <h2>Índice Maestro</h2>
+        <ul>
+            <li><a href="#proposito">1. Propósito del Proyecto</a></li>
+            <li><a href="#arquitectura">2. Arquitectura y Flujo</a></li>
+            <li><a href="#mapa">3. Mapa de Archivos</a></li>
+            <li><a href="#fases">4. Fases Logradas</a></li>
+            <li><a href="#errores">5. Lecciones Aprendidas</a></li>
+            <li><a href="#pendientes">6. Estado Actual (Pendientes)</a></li>
+            <li><a href="#mejoras">7. Mejoras Futuras</a></li>
+        </ul>
+    </nav>
+
+    <!-- CONTENIDO -->
+    <main>
+        <section id="proposito">
+            <h1>Orion Duplicate Inspector</h1>
+            <p style="font-size: 1.2rem; margin-bottom: 2rem;">Documento Maestro de Arquitectura y Estado del Proyecto - v2.0</p>
+            
+            <div class="card">
+                <h3 style="margin-top: 0;">🎯 Propósito</h3>
+                <p>Desarrollar una aplicación de escritorio (WPF / .NET 8) de alto rendimiento capaz de escanear directorios en busca de archivos duplicados, utilizando múltiples algoritmos de hashing (SHA256, MD5, CRC32, etc.).</p>
+                <p>El sistema permite visualizar los resultados agrupados por coincidencia, seleccionar copias redundantes y eliminarlas de forma segura (Papelera de reciclaje o borrado definitivo), todo bajo una interfaz moderna, con temas personalizables y guardado de registros (logs).</p>
+            </div>
+        </section>
+
+        <section id="arquitectura">
+            <h2>2. Arquitectura y Flujo de Ejecución</h2>
+            
+            <h3>Patrón de Diseño: MVVM + Strategy</h3>
+            <p>El proyecto utiliza <strong>Model-View-ViewModel (MVVM)</strong> y el patrón <strong>Strategy</strong> (<code>IComparisonEngine</code>) para desacoplar la UI y permitir el cambio dinámico de algoritmos de hashing.</p>
+
+            <h3>Flujo de Ejecución de un Escaneo</h3>
+            <pre class="ascii">
+[UI: MainWindow] (Botón Dinámico "Escanear/Cancelar")
+      │
+      ▼
+[MainViewModel] ──(ToggleScanCommand)──> ScanRequest
+      │
+      ▼
+[ScanService] (Lógica Principal)
+      ├─ FASE 1: DiscoverFiles() ──> Busca archivos (tolera carpetas sin permisos)
+      ├─ FASE 2: GroupFilesBySize() ──> Descarta archivos con tamaños únicos
+      ├─ FASE 3: GenerateHashesAsync() ──> Usa IComparisonEngine 
+      │                                  └─> Reporta progreso a UI (FilesFound/Processed)
+      └─ FASE 4: BuildDuplicateGroups() ──> Crea objetos DuplicateGroup
+      │
+      ▼
+[ResultsViewModel] ──(Aplana datos)──> ObservableCollection&lt;FileItem&gt;
+      │
+      ▼
+[UI: DataGrid] ──(CollectionViewSource)──> Agrupa visualmente por Hash (Colores alternos)</pre>
+
+            <h3>Flujo de Selección Inteligente (SelectCopies)</h3>
+            <pre class="ascii">
+[Usuario] (Clic en "Seleccionar Copias")
+      │
+      ▼
+[MainViewModel.SelectCopies()]
+      ├─ PASO 1: Filtrar nombres que contengan "- copia", "(1)", etc. (CopyPatterns)
+      │           └─> Si queda 1 solo archivo, ese es el ORIGINAL.
+      ├─ PASO 2: Si hay empate o todos son copias, elegir el de nombre más corto.
+      └─ PASO 3: Si hay empate en longitud, elegir el de fecha más antigua.
+      │
+      ▼
+[UI DataGrid] ──> Marca las copias (IsSelected = true) y deja el original sin marcar.</pre>
+        </section>
+
+        <section id="mapa">
+            <h2>3. Mapa Contextual de Archivos</h2>
+            <p>Haz clic en cada carpeta para ver la explicación técnica de sus archivos.</p>
+
+            <details open>
+                <summary>📁 Comparison/ (Estrategias de Hashing)</summary>
+                <div class="details-content">
+                    <p><strong>Justificación:</strong> Patrón Strategy para calcular hashes sin cargar el archivo entero en RAM (Streaming).</p>
+                    <ul>
+                        <li><code>Sha256Engine.cs</code>: Por defecto. Evita falsos positivos.</li>
+                        <li><code>Md5Engine.cs</code> / <code>Sha1Engine.cs</code>: Alternativas más rápidas.</li>
+                        <li><code>Crc32Engine.cs</code>: Muy rápido, no criptográfico.</li>
+                        <li><code>BinaryComparisonEngine.cs</code>: Adaptado para usar SHA256 y cumplir el contrato.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>📁 Contracts/ (Interfaces)</summary>
+                <div class="details-content">
+                    <ul>
+                        <li><code>IComparisonEngine.cs</code>: Contrato de los motores.</li>
+                        <li><code>IScanService.cs</code>, <code>ISettingsService.cs</code>, <code>IThemeService.cs</code>: Contratos de servicios core.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>📁 Helpers/ (Utilidades)</summary>
+                <div class="details-content">
+                    <ul>
+                        <li><code>Crc32.cs</code>: Cálculo CRC32 por bloques (Streaming).</li>
+                        <li><code>RelayCommand.cs</code>: Implementación de <code>ICommand</code>.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>📁 Models/ (Modelos de Datos)</summary>
+                <div class="details-content">
+                    <ul>
+                        <li><code>ApplicationSettings.cs</code>: Almacena temas, motores, rutas y <strong>CopyPatterns</strong> (patrones de copias).</li>
+                        <li><code>FileItem.cs</code>: Archivo individual. Implementa <code>INotifyPropertyChanged</code> para el CheckBox.</li>
+                        <li><code>ScanResult.cs</code> / <code>ScanProgressInfo.cs</code>: Resultados y datos de progreso.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>📁 Services/ (Lógica de Negocio)</summary>
+                <div class="details-content">
+                    <ul>
+                        <li><code>ScanService.cs</code>: Corazón del programa. Descubre archivos, filtra y calcula hashes.</li>
+                        <li><code>SettingsService.cs</code>: Lee/escribe <code>settings.json</code> dinámicamente (Ejecución, System, Personal).</li>
+                        <li><code>ThemeService.cs</code>: Gestiona diccionarios XAML, escanea carpeta física <code>Themes</code> y genera defaults.</li>
+                        <li><code>JsonStorageService.cs</code>: Utilidad de serialización JSON.</li>
+                    </ul>
+                </div>
+            </details>
+
+            <details>
+                <summary>📁 ViewModels/ (Lógica de UI)</summary>
+                <div class="details-content">
+                    <ul>
+                        <li><code>MainViewModel.cs</code>: Orquesta los comandos. Maneja el botón dinámico (<code>ToggleScanCommand</code>), la limpieza profunda, <code>SelectCopies</code> y el estado <code>HasResults</code>.</li>
+                        <li><code>OptionsViewModel.cs</code>: Gestiona las pestañas y el cambio de tema inmediato.</li>
+                        <li><code>ResultsViewModel.cs</code>: Mantiene la <code>ObservableCollection&lt;FileItem&gt;</code>.</li>
+                    </ul>
+                </div>
+            </details>
+        </section>
+
+        <section id="fases">
+            <h2>4. Fases Logradas</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>✅ Fase 1: Núcleo y Arquitectura</h4>
+                    <p>Motores de hashing, escaneo recursivo, agrupación y solución de errores base (CS0246).</p>
+                </div>
+                <div class="card">
+                    <h4>✅ Fase 2: UI Profesional</h4>
+                    <p>Estilos modernos, DataGrid agrupado por colores usando <code>AlternationIndex</code>, columnas CheckBox, Nombre, Ruta.</p>
+                </div>
+                <div class="card">
+                    <h4>✅ Fase 3: Gestión de Borrado</h4>
+                    <p>Borrado seguro a la Papelera de Reciclaje (<code>Microsoft.VisualBasic.FileIO</code>).</p>
+                </div>
+                <div class="card">
+                    <h4>✅ Fase 4: Opciones, Temas y Logs</h4>
+                    <p>Pestañas de configuración, cambio de tema en caliente y guardado/carga de logs en JSON.</p>
+                </div>
+                <div class="card">
+                    <h4>✅ Fase 5: Selección Inteligente</h4>
+                    <p>Heurística de 3 pasos (Patrones -> Longitud -> Fecha) para identificar el archivo original y seleccionar solo las copias.</p>
+                </div>
+                <div class="card">
+                    <h4>✅ Fase 6: Refinamiento UX</h4>
+                    <p>Botón dinámico Escanear/Cancelar. Menú Log unificado. Bloqueo de UI durante escaneo. Control de estado <code>HasResults</code> y botón de limpieza profunda.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="errores">
+            <h2>5. Lecciones Aprendidas (Para no repetir)</h2>
+            
+            <div class="alert alert-danger">
+                <strong>Regla de Oro 1: Comentarios XAML</strong><br>
+                En XAML, los comentarios con doble guion (<code>&lt;!--- Texto ---&gt;</code>) son <strong>ilegales</strong> (Error MC3000). Usar siempre: <code>&lt;!-- ▓▓▓▓▓▓▓▓▓▓ TEXTO ▓▓▓▓▓▓▓▓▓▓ --&gt;</code>
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>Regla de Oro 2: Etiquetas de Cierre</strong><br>
+                Cuidado con las etiquetas anidadas en WPF. Un error común fue cerrar <code>&lt;/CollectionSource.GroupDescriptions&gt;</code> en lugar de <code>&lt;/CollectionViewSource.GroupDescriptions&gt;</code>.
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>Regla de Oro 3: Jerarquía de Excepciones</strong><br>
+                No poner <code>catch (IOException)</code> antes de <code>catch (DirectoryNotFoundException)</code> (CS0160). Atrapar solo el padre.
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Regla de Oro 4: Menús en WPF</strong><br>
+                Un <code>ContextMenu</code> dentro de un <code>Button</code> no se abre automáticamente al hacer clic. Requiere un evento <code>Click</code> en el code-behind que configure <code>PlacementTarget</code>, <code>Placement = Bottom</code> y <code>IsOpen = true</code>.
+            </div>
+
+            <div class="alert alert-info">
+                <strong>Regla de Oro 5: Formato de Cabeceras</strong><br>
+                Todo bloque de código debe tener cabecera y pie con el símbolo <code>▓</code> ajustado exactamente a <strong>92 caracteres</strong> de longitud.
+            </div>
+        </section>
+
+        <section id="pendientes">
+            <h2>6. Estado Actual y Pendientes (¡Empezar aquí en el próximo chat!)</h2>
+            
+            <div class="alert alert-success">
+                <strong>Último avance:</strong> La UX es altamente fluida. El botón de escaneo muta dinámicamente, el menú de logs está unificado, y la selección inteligente de copias funciona con heurísticas. El código compila sin errores.
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>Tarea Pendiente 1: Verificación de Temas</strong><br>
+                Asegurarse de que el <code>ThemeService</code> esté copiando o encontrando correctamente los temas personalizados (Ocean, Nature, etc.) en la carpeta <code>bin/Debug</code> al compilar.
+            </div>
+
+            <div class="alert alert-danger">
+                <strong>Tarea Pendiente 2: Fondo del MainWindow</strong><br>
+                Verificar si al cambiar el tema, el fondo general del <code>MainWindow</code> (el Grid principal) y el <code>DataGrid</code> adoptan correctamente los colores de <code>WindowBackgroundBrush</code> y <code>RowAltBrush</code>.
+            </div>
+            
+            <h3 style="margin-top: 1.5rem;">Archivos a enviar al inicio del Próximo Chat:</h3>
+            <ul>
+                <li><code>App.xaml</code> (Para ver los recursos globales)</li>
+                <li><code>App.xaml.cs</code></li>
+                <li>Captura de pantalla de la interfaz con un tema distinto a Light para verificar contrastes.</li>
+            </ul>
+        </section>
+
+        <section id="mejoras">
+            <h2>7. Mejoras Futuras y Sugerencias</h2>
+            <div class="grid-2">
+                <div class="card">
+                    <h4>⚙️ Paralelismo (Worker Threads)</h4>
+                    <p>Usar <code>Parallel.ForEachAsync</code> en <code>ScanService</code> basado en <code>ApplicationSettings.WorkerThreads</code>.</p>
+                </div>
+                <div class="card">
+                    <h4>📊 Módulo de Estadísticas</h4>
+                    <p>Implementar la pestaña de Estadísticas, guardando historial XML (<code>log.xml</code>) con rendimiento.</p>
+                </div>
+                <div class="card">
+                    <h4>📇 Vista de Tarjetas (Cards)</h4>
+                    <p>Alternar el DataGrid por una vista de tarjetas con miniaturas.</p>
+                </div>
+                <div class="card">
+                    <h4>🖱️ Atajos de Teclado y Drag & Drop</h4>
+                    <p>Permitir arrastrar carpetas al <code>ListBox</code> y atajos como <code>F5</code> (Escanear) o <code>Del</code> (Borrar).</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Animación de aparición al hacer scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach((section) => {
+            observer.observe(section);
+        });
+
+        // Smooth scroll para la navegación
+        document.querySelectorAll('nav a').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if(target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

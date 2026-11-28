@@ -1,0 +1,25 @@
+<!--
+▓▓▓[NatureTheme.xaml]▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#E8F5E9"/>
+    <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#C8E6C9"/>
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#1B5E20"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#388E3C"/>
+    <SolidColorBrush x:Key="BorderBrush" Color="#A5D6A7"/>
+    <SolidColorBrush x:Key="AccentBrush" Color="#4CAF50"/>
+    <SolidColorBrush x:Key="DangerBrush" Color="#D32F2F"/>
+    <SolidColorBrush x:Key="RowAltBrush1" Color="#DCEDC8"/>
+    <SolidColorBrush x:Key="RowAltBrush2" Color="#E8F5E9"/>
+    <SolidColorBrush x:Key="GroupHeaderBrush1" Color="#A5D6A7"/>
+    <SolidColorBrush x:Key="GroupHeaderBrush2" Color="#FFF59D"/>
+
+    <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/></Style>
+    <Style TargetType="RadioButton"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/></Style>
+    <Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/></Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+        <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}"/>
+    </Style>
+</ResourceDictionary>

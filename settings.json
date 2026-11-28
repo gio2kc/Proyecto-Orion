@@ -1,0 +1,26 @@
+{
+  "Theme": "Dark",
+  "Language": "es-ES",
+  "DefaultView": "List",
+  "ComparisonEngine": "SHA256",
+  "RecursiveScan": true,
+  "IncludeHiddenFiles": false,
+  "IncludeSystemFiles": false,
+  "ConfirmDelete": true,
+  "UseRecycleBin": true,
+  "WorkerThreads": 4,
+  "SettingsLocation": "AppData",
+  "LastFolders": [],
+  "ProgressBar": {
+    "BackgroundColor": "#404040",
+    "ForegroundColor": "#00C853",
+    "BorderColor": "#707070",
+    "BorderThickness": 1,
+    "Height": 20,
+    "Width": 300,
+    "CornerRadius": 6,
+    "EnableAnimation": true,
+    "ShowPercentage": true,
+    "ShowElapsedTime": true
+  }
+}
